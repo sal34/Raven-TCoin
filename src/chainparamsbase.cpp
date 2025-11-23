@@ -3,6 +3,7 @@
 // Copyright (c) 2017-2019 The Raven Core developers
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
+// Copyright (c) 2024 TCoin (sal34)
 
 #include "chainparamsbase.h"
 
@@ -33,7 +34,7 @@ class CBaseMainParams : public CBaseChainParams
 public:
     CBaseMainParams()
     {
-        nRPCPort = 8766;
+        nRPCPort = 19713;
     }
 };
 
@@ -45,8 +46,8 @@ class CBaseTestNetParams : public CBaseChainParams
 public:
     CBaseTestNetParams()
     {
-        nRPCPort = 18766;
-        strDataDir = "testnet7";
+        nRPCPort = 29713;
+        strDataDir = "turicoin-testnet";
     }
 };
 
@@ -58,8 +59,8 @@ class CBaseRegTestParams : public CBaseChainParams
 public:
     CBaseRegTestParams()
     {
-        nRPCPort = 18443;
-        strDataDir = "regtest";
+        nRPCPort = 19711;
+        strDataDir = "turicoin-regtest";
     }
 };
 
