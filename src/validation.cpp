@@ -45,6 +45,7 @@
 #include "net.h"
 
 #include <atomic>
+#include <algorithm>
 #include <sstream>
 
 #include <boost/algorithm/string/replace.hpp>
@@ -4142,6 +4143,19 @@ static bool ContextualCheckBlockHeader(const CBlockHeader& block, CValidationSta
     const Consensus::Params& consensusParams = params.GetConsensus();
     if (block.nBits != GetNextWorkRequired(pindexPrev, &block, consensusParams))
         return state.DoS(100, false, REJECT_INVALID, "bad-diffbits", false, "incorrect proof of work");
+
+    if (consensusParams.nHeartbeatInterval > 0 && consensusParams.nHeartbeatMaxDeviation > 0) {
+        const int64_t delta = block.GetBlockTime() - pindexPrev->GetBlockTime();
+        const int64_t upperBound = consensusParams.nHeartbeatInterval + consensusParams.nHeartbeatMaxDeviation;
+        const int64_t lowerBound = std::max<int64_t>(1, consensusParams.nHeartbeatInterval - consensusParams.nHeartbeatMaxDeviation);
+        if (delta > upperBound) {
+            return state.DoS(25, false, REJECT_INVALID, "bad-heartbeat-late", false,
+                             strprintf("block time drifted %d seconds past heartbeat", delta - consensusParams.nHeartbeatInterval));
+        }
+        if (delta < lowerBound) {
+            LogPrintf("Heartbeat guardrail: block at height %d arrived %d seconds early (target %d)\n", nHeight, delta, consensusParams.nHeartbeatInterval);
+        }
+    }
 
     // Check against checkpoints
     if (fCheckpointsEnabled) {
