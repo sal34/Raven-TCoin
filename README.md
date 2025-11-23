@@ -1,20 +1,18 @@
-Raven Core integration/staging tree
+TuriCoin Core integration/staging tree
 =====================================
 
-https://ravencoin.org
+https://turicoin.org
 
-To see how to run Ravencoin, please read the respective files in [the doc folder](doc)
+To see how to run TuriCoin, please read the respective files in [the doc folder](doc)
 
 
-What is Ravencoin?
+What is TuriCoin?
 ----------------
 
-Ravencoin is an experimental digital currency that enables instant payments to
-anyone, anywhere in the world. The Ravencoin platform also lets anyone create assets (tokens) on the Ravencoin network. 
-Assets can be used for NFTs, STOs, Gift Cards, and fractional ownership of anything of value.
-Ravencoin uses peer-to-peer technology to operate
+TuriCoin (TCN) is an experimental digital currency and asset platform built from a hard fork of Ravencoin. It targets 25 second blocks with a heartbeat guardrail to keep throughput consistent while preserving the familiar asset layer. Addresses start with `tc`, seeds and checkpoints have been cleared for a fresh launch, and new genesis parameters back the network.
+TuriCoin uses peer-to-peer technology to operate
 with no central authority: managing transactions and issuing money are carried
-out collectively by the network. 
+out collectively by the network.
 
 
 
