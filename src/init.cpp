@@ -1,6 +1,7 @@
 // Copyright (c) 2009-2010 Satoshi Nakamoto
 // Copyright (c) 2009-2016 The Bitcoin Core developers
 // Copyright (c) 2017-2021 The Raven Core developers
+// Copyright (c) 2024 TCoin (sal34)
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
@@ -80,6 +81,33 @@ bool fFeeEstimatesInitialized = false;
 static const bool DEFAULT_PROXYRANDOMIZE = true;
 static const bool DEFAULT_REST_ENABLE = false;
 static const bool DEFAULT_STOPAFTERBLOCKIMPORT = false;
+
+static void LogHeartbeat()
+{
+    LOCK(cs_main);
+    const CChainParams& params = Params();
+    const CBlockIndex* tip = chainActive.Tip();
+    const int64_t now = GetTime();
+
+    if (!tip) {
+        LogPrint(BCLog::NET, "Heartbeat: awaiting chain tip\n");
+        return;
+    }
+
+    const int64_t delta = now - tip->GetBlockTime();
+    if (delta > params.GetConsensus().nHeartbeatWarningInterval) {
+        LogPrintf("Heartbeat: tip height %d lags by %d seconds\n", tip->nHeight, delta);
+    } else if (delta > params.GetConsensus().nHeartbeatInterval) {
+        LogPrint(BCLog::NET, "Heartbeat: tip height %d lag %d seconds\n", tip->nHeight, delta);
+    } else {
+        LogPrint(BCLog::NET, "Heartbeat: tip height %d on schedule\n", tip->nHeight);
+    }
+}
+
+static void StartHeartbeatMonitor(CScheduler& scheduler)
+{
+    scheduler.scheduleEvery(&LogHeartbeat, Params().GetConsensus().nHeartbeatInterval);
+}
 
 std::unique_ptr<CConnman> g_connman;
 std::unique_ptr<PeerLogicValidation> peerLogic;
@@ -1359,6 +1387,7 @@ bool AppInitMain(boost::thread_group& threadGroup, CScheduler& scheduler)
     threadGroup.create_thread(boost::bind(&TraceThread<CScheduler::Function>, "scheduler", serviceLoop));
 
     GetMainSignals().RegisterBackgroundSignalScheduler(scheduler);
+    StartHeartbeatMonitor(scheduler);
 
     /* Start the RPC server already.  It will be started in "warmup" mode
      * and not really process calls already (but it will signify connections

@@ -3,6 +3,7 @@
 // Copyright (c) 2017-2021 The Raven Core developers
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
+// Copyright (c) 2024 TCoin (sal34)
 
 #ifndef RAVEN_CONSENSUS_PARAMS_H
 #define RAVEN_CONSENSUS_PARAMS_H
@@ -73,6 +74,8 @@ struct Params {
     bool fPowNoRetargeting;
     int64_t nPowTargetSpacing;
     int64_t nPowTargetTimespan;
+    int64_t nHeartbeatInterval;
+    int64_t nHeartbeatWarningInterval;
     int64_t DifficultyAdjustmentInterval() const { return nPowTargetTimespan / nPowTargetSpacing; }
     uint256 nMinimumChainWork;
     uint256 defaultAssumeValid;
